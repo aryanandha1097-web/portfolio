@@ -1,0 +1,43 @@
+# Deploy the static portfolio inside ./personal-portfolio to GitHub Pages
+# Live URL: https://aryanandha1097-web.github.io/portfolio/
+name: Deploy to GitHub Pages
+
+on:
+  # Run automatically on every push to main
+  push:
+    branches: ["main"]
+  # Allow manual runs from the Actions tab
+  workflow_dispatch:
+
+# Grant minimal permissions required by GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Cancel superseded deployments while keeping the latest run alive
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload portfolio artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./personal-portfolio
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
